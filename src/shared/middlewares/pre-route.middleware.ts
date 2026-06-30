@@ -44,6 +44,16 @@ export default function preRouteMiddleware(app: Express) {
     res.sendStatus(200);
   });
 
+  // extends the requestAnimationFrame.query object with a setter
+  app.use((req, _res, next) => {
+    Object.defineProperty(req, 'query', {
+      ...Object.getOwnPropertyDescriptor(req, 'query'),
+      value: req.query,
+      writable: true,
+    });
+    next();
+  });
+
   app.use(globalLimiter);
   app.use(morgan("dev"));
   app.use(compression());
